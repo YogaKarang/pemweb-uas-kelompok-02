@@ -88,7 +88,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // =====================================================
     const memberForm = document.getElementById('memberForm');
     if (memberForm) {
-        // Sesuaikan ID/name input dengan yang ada di member-form.ejs kamu
         const rules = [
             {
                 id: 'nama',
@@ -96,20 +95,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 message: 'Nama harus 3-60 karakter dan hanya boleh berisi huruf/spasi.'
             },
             {
+                id: 'no_hp',
+                regex: /^(08|\+628)[0-9]{8,12}$/,
+                message: 'No. HP harus diawali 08/+628 (10-14 digit angka).'
+            },
+            {
                 id: 'email',
+                optional: true,
                 regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                 message: 'Format email tidak valid (contoh: nama@domain.com).'
             },
             {
-                id: 'telepon',
-                regex: /^(08|\+628)[0-9]{8,12}$/,
-                message: 'No. telepon harus diawali 08/+628 (10-14 digit angka).'
+                id: 'jenis_kelamin',
+                regex: /^(Laki-laki|Perempuan)$/,
+                message: 'Pilih jenis kelamin terlebih dahulu.',
+                eventType: 'change'
+            },
+            {
+                id: 'tanggal_lahir',
+                regex: /^\d{4}-\d{2}-\d{2}$/,
+                message: 'Pilih tanggal lahir yang valid.',
+                eventType: 'change'
+            },
+            {
+                id: 'status',
+                regex: /^(Aktif|Nonaktif)$/,
+                message: 'Pilih status keanggotaan.',
+                eventType: 'change'
             }
         ];
 
         const validateField = (input, rule) => {
             const errorEl = document.getElementById(`error-${rule.id}`);
             const value = input.value.trim();
+
+            if (rule.optional && value === '') {
+                input.classList.remove('input-valid', 'input-invalid');
+                if (errorEl) errorEl.textContent = '';
+                return true;
+            }
 
             if (!rule.regex.test(value)) {
                 input.classList.remove('input-valid');
@@ -127,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rules.forEach((rule) => {
             const input = document.getElementById(rule.id);
             if (!input) return;
-            input.addEventListener('input', () => validateField(input, rule));
+            input.addEventListener(rule.eventType || 'input', () => validateField(input, rule));
         });
 
         memberForm.addEventListener('submit', (event) => {
