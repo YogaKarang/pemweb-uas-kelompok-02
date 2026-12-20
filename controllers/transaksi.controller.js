@@ -10,7 +10,7 @@ exports.index = async (req, res, next) => {
     const pakets = await PaketModel.getAll();
 
     res.render('pages/transaksi-list', {
-      pageTitle: 'Daftar Transaksi Gym',
+      pageTitle: 'Transaksi Gym',
       transaksis: transaksis || [],
       members: members || [],
       pakets: pakets || []
