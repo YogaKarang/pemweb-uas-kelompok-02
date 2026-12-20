@@ -1,6 +1,7 @@
 <%- include('../partials/header') %>
 
 <!-- Font Awesome CDN untuk Ikon -->
+<link rel="stylesheet" href="/css/transaksi.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <main class="container container-home">
@@ -30,69 +31,87 @@
       </div>
     <% } %>
 
-    <form action="<%= action %>" method="POST">
+    <form action="<%= action %>" method="POST" id="transaksiForm" novalidate>
       <div class="form-grid">
-        <!-- Pilih Member -->
         <div class="form-group">
           <label for="id_member">Pilih Member <span class="text-danger">*</span></label>
-          <select id="id_member" name="id_member" class="form-input" required>
+          <select id="id_member" name="id_member" class="form-input trx-field" required>
             <option value="" disabled <%= !transaksi.id_member ? 'selected' : '' %>>-- Pilih Member --</option>
             <% if (typeof members !== 'undefined' && members) { %>
               <% members.forEach(function(m) { %>
-                <option value="<%= m.id %>" <%= transaksi.id_member == m.id ? 'selected' : '' %>>
-                  <%= m.nama || m.nama_member || ('Member #' + m.id) %>
+                <% const labelMember = m.nama || m.nama_member || ('Member #' + m.id); %>
+                <option value="<%= m.id %>" data-label="<%= labelMember %>" <%= String(transaksi.id_member) === String(m.id) ? 'selected' : '' %>>
+                  <%= labelMember %>
                 </option>
               <% }); %>
             <% } %>
           </select>
+          <small class="trx-error" data-error-for="id_member" aria-live="polite"></small>
         </div>
 
-        <!-- Pilih Paket -->
+        <!-- 2. Pilih Paket -->
         <div class="form-group">
           <label for="id_paket">Pilih Paket <span class="text-danger">*</span></label>
-          <select id="id_paket" name="id_paket" class="form-input" required>
+          <select id="id_paket" name="id_paket" class="form-input trx-field" required>
             <option value="" disabled <%= !transaksi.id_paket ? 'selected' : '' %>>-- Pilih Paket --</option>
             <% if (typeof pakets !== 'undefined' && pakets) { %>
               <% pakets.forEach(function(p) { %>
-                <option value="<%= p.id %>" <%= transaksi.id_paket == p.id ? 'selected' : '' %>>
+                <option value="<%= p.id %>" data-harga="<%= Number(p.harga || 0) %>" data-nama="<%= p.nama_paket %>" <%= String(transaksi.id_paket) === String(p.id) ? 'selected' : '' %>>
                   <%= p.nama_paket %> (Rp <%= Number(p.harga || 0).toLocaleString('id-ID') %>)
                 </option>
               <% }); %>
             <% } %>
           </select>
+          <small class="trx-error" data-error-for="id_paket" aria-live="polite"></small>
         </div>
 
-        <!-- Tanggal Transaksi -->
+        <!-- 3. Tanggal Transaksi -->
         <div class="form-group">
           <label for="tanggal_transaksi">Tanggal Transaksi <span class="text-danger">*</span></label>
-          <input type="date" id="tanggal_transaksi" name="tanggal_transaksi" class="form-input" value="<%= transaksi.tanggal_transaksi ? new Date(transaksi.tanggal_transaksi).toISOString().split('T')[0] : '' %>" required>
+          <input type="date" id="tanggal_transaksi" name="tanggal_transaksi" class="form-input trx-field" value="<%= transaksi.tanggal_transaksi ? new Date(transaksi.tanggal_transaksi).toISOString().split('T')[0] : '' %>" required>
+          <small class="trx-error" data-error-for="tanggal_transaksi" aria-live="polite"></small>
         </div>
 
-        <!-- Metode Pembayaran -->
+        <!-- 4. Metode Pembayaran -->
         <div class="form-group">
           <label for="metode_bayar">Metode Pembayaran <span class="text-danger">*</span></label>
-          <select id="metode_bayar" name="metode_bayar" class="form-input" required>
+          <select id="metode_bayar" name="metode_bayar" class="form-input trx-field" required>
             <option value="Tunai" <%= transaksi.metode_bayar === 'Tunai' ? 'selected' : '' %>>Tunai</option>
             <option value="Transfer" <%= transaksi.metode_bayar === 'Transfer' ? 'selected' : '' %>>Transfer</option>
             <option value="QRIS" <%= transaksi.metode_bayar === 'QRIS' ? 'selected' : '' %>>QRIS</option>
           </select>
+          <small class="trx-error" data-error-for="metode_bayar" aria-live="polite"></small>
         </div>
 
-        <!-- Status Bayar -->
+        <!-- 5. Status Bayar -->
         <div class="form-group">
           <label for="status_bayar">Status Bayar <span class="text-danger">*</span></label>
-          <select id="status_bayar" name="status_bayar" class="form-input" required>
+          <select id="status_bayar" name="status_bayar" class="form-input trx-field" required>
             <option value="Lunas" <%= transaksi.status_bayar === 'Lunas' ? 'selected' : '' %>>Lunas</option>
             <option value="Belum Lunas" <%= transaksi.status_bayar === 'Belum Lunas' ? 'selected' : '' %>>Belum Lunas</option>
           </select>
+          <small class="trx-error" data-error-for="status_bayar" aria-live="polite"></small>
         </div>
 
-        <!-- Total Bayar -->
+        <!-- 6. Total Bayar -->
         <div class="form-group">
           <label for="total_bayar">Total Bayar (Rp) <span class="text-danger">*</span></label>
-          <input type="number" id="total_bayar" name="total_bayar" class="form-input" placeholder="Contoh: 250000" value="<%= transaksi.total_bayar %>" required min="0">
+          <input type="number" id="total_bayar" name="total_bayar" class="form-input trx-field" placeholder="Contoh: 250000" value="<%= transaksi.total_bayar %>" required min="0">
+          <small class="trx-error" data-error-for="total_bayar" aria-live="polite"></small>
         </div>
       </div>
+
+      <!-- Ringkasan Live Preview -->
+      <aside class="trx-preview" aria-label="Ringkasan transaksi">
+        <div class="trx-preview__title">Pratinjau Transaksi</div>
+        <div class="trx-preview__grid">
+          <div><span class="trx-preview__label">Member:</span> <strong id="previewMember">-</strong></div>
+          <div><span class="trx-preview__label">Paket:</span> <strong id="previewPaket">-</strong></div>
+          <div><span class="trx-preview__label">Tanggal:</span> <strong id="previewTanggal">-</strong></div>
+          <div><span class="trx-preview__label">Metode & Status:</span> <strong id="previewMeta">-</strong></div>
+          <div class="trx-preview__total"><span class="trx-preview__label">Total:</span> <strong id="previewTotal">Rp 0</strong></div>
+        </div>
+      </aside>
 
       <!-- Tombol Aksi Simpan & Batal -->
       <div class="form-actions mt-4">
@@ -105,4 +124,10 @@
   </div>
 </main>
 
+<!-- Toast Container -->
+<div id="trxToast" class="trx-toast" role="status" aria-live="polite">
+  <span id="trxToastMessage"></span>
+</div>
+
+<script src="/js/transaksi.js" defer></script>
 <%- include('../partials/footer') %>
