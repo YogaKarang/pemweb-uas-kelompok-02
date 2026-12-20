@@ -1,7 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // =====================================================
-    // 1. CUSTOM MODAL & EVENT DELEGATION (member-list.ejs)
-    // =====================================================
     const tbody = document.getElementById('memberTableBody');
     const modal = document.getElementById('deleteMemberModal');
     const modalMemberName = document.getElementById('modalMemberName');
@@ -20,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.classList.remove('is-open');
     };
 
-    // Event Delegation di <tbody> pakai closest()
     if (tbody) {
         tbody.addEventListener('click', (event) => {
             const deleteBtn = event.target.closest('.btn-delete-member');
@@ -33,12 +29,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Tutup modal: tombol Batal
     if (btnCancelDelete) {
         btnCancelDelete.addEventListener('click', closeModal);
     }
 
-    // Tutup modal: klik area gelap di luar modal-box
     if (modal) {
         modal.addEventListener('click', (event) => {
             if (event.target === modal) {
@@ -47,16 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Tutup modal: tombol keyboard Escape
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) {
             closeModal();
         }
     });
 
-    // =====================================================
-    // 2. LIVE SEARCH & PENGHITUNG DATA (member-list.ejs)
-    // =====================================================
     const searchInput = document.getElementById('memberSearchInput');
     const counterEl = document.getElementById('memberCounter');
 
@@ -83,9 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateFilterAndCounter();
 
-    // =====================================================
-    // 3. VALIDASI FORM REAL-TIME REGEX (member-form.ejs)
-    // =====================================================
     const memberForm = document.getElementById('memberForm');
     if (memberForm) {
         const rules = [
