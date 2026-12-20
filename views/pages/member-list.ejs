@@ -30,6 +30,12 @@
   <!-- Table Container Dark Glassmorphism -->
   <div class="glass-card p-3">
     <div class="table-wrap">
+      <!-- Live Search & Penghitung Data -->
+      <div class="member-toolbar">
+        <input type="text" id="memberSearchInput" class="member-search-input" placeholder="Cari nama, email, atau no. HP...">
+        <span id="memberCounter" class="member-counter"></span>
+      </div>
+
       <table class="table-custom">
         <thead>
           <tr>
@@ -43,10 +49,10 @@
             <th class="text-center" style="width: 140px;">Aksi</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="memberTableBody">
           <% if (typeof members !== 'undefined' && members && members.length > 0) { %>
             <% members.forEach((m, index) => { %>
-              <tr>
+              <tr class="member-row">
                 <td class="text-center font-weight-bold" style="color: #94a3b8;"><%= index + 1 %></td>
                 <td>
                   <span class="fw-semibold text-white"><%= m.nama_member || m.nama %></span>
@@ -67,11 +73,15 @@
                     <a href="/member/edit/<%= m.id %>" class="btn-action btn-action--edit" title="Edit Data">
                       <i class="fa-solid fa-pen-to-square"></i> Edit
                     </a>
-                    <form action="/member/hapus/<%= m.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus member ini?');">
-                      <button type="submit" class="btn-action btn-action--delete" title="Hapus Data">
-                        <i class="fa-solid fa-trash"></i> Hapus
-                      </button>
-                    </form>
+                    <!-- Ganti confirm() bawaan dengan Custom Modal -->
+                    <button
+                      type="button"
+                      class="btn-action btn-action--delete btn-delete-member"
+                      data-action="/member/hapus/<%= m.id %>"
+                      data-name="<%= m.nama_member || m.nama %>"
+                      title="Hapus Data">
+                      <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -89,5 +99,23 @@
     </div>
   </div>
 </main>
+
+<!-- Custom Modal Konfirmasi Hapus -->
+<div id="deleteMemberModal" class="modal-overlay" aria-hidden="true">
+  <div class="modal-box">
+    <h3 class="modal-title">Konfirmasi Hapus</h3>
+    <p class="modal-message">
+      Apakah Anda yakin ingin menghapus data member <strong id="modalMemberName"></strong>?
+    </p>
+    <div class="modal-actions">
+      <button type="button" id="btnCancelDelete" class="btn-action">Batal</button>
+      <form id="deleteMemberForm" method="POST" action="">
+        <button type="submit" class="btn-action btn-action--delete">
+          <i class="fa-solid fa-trash"></i> Ya, Hapus
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
 
 <%- include('../partials/footer') %>
