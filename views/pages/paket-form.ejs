@@ -1,14 +1,13 @@
 <%- include('../partials/header') %>
 
-<!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/paket.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
   <div class="page-toolbar">
     <div>
-      <h2 class="fw-bold text-white mb-1"><%= pageTitle %></h2>
-      <p class="text-muted small mb-0">Isi formulir di bawah ini untuk mengelola rincian paket latihan.</p>
+      <h2><%= pageTitle %></h2>
+      <p class="text-muted">Isi formulir di bawah ini untuk mengelola rincian paket latihan.</p>
     </div>
     <div>
       <a href="/paket" class="btn-hero-secondary">
@@ -17,12 +16,11 @@
     </div>
   </div>
 
-  <!-- Container Form Glassmorphism -->
   <div class="glass-card form-glass-container">
     <% if (errors && errors.length > 0) { %>
-      <div class="alert alert--err mb-4">
-        <strong class="d-block mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Terjadi kesalahan input:</strong>
-        <ul class="mb-0 ps-3">
+      <div class="alert alert--err">
+        <strong><i class="fa-solid fa-triangle-exclamation"></i> Terjadi kesalahan input:</strong>
+        <ul style="margin: 0.5rem 0 0 1.2rem; padding: 0;">
           <% errors.forEach(err => { %>
             <li><%= err %></li>
           <% }) %>
@@ -30,46 +28,75 @@
       </div>
     <% } %>
 
-    <form action="<%= action %>" method="POST">
+    <form id="paketForm" action="<%= action %>" method="POST" novalidate>
       <div class="form-grid">
-        <!-- Nama Paket -->
         <div class="form-group">
           <label for="nama_paket">Nama Paket <span class="text-danger">*</span></label>
           <input type="text" id="nama_paket" name="nama_paket" class="form-input" placeholder="Contoh: Bulanan / Tahunan" value="<%= paket.nama_paket %>" required>
+          <span id="err_nama_paket" class="paket-error-msg"></span>
         </div>
 
-        <!-- Durasi (Hari) -->
         <div class="form-group">
           <label for="durasi_hari">Durasi (dalam hari) <span class="text-danger">*</span></label>
           <input type="number" id="durasi_hari" name="durasi_hari" class="form-input" placeholder="Contoh: 30" value="<%= paket.durasi_hari %>" required min="1">
+          <span id="err_durasi_hari" class="paket-error-msg"></span>
         </div>
 
-        <!-- Harga (Rp) -->
         <div class="form-group">
           <label for="harga">Harga (Rp) <span class="text-danger">*</span></label>
-          <input type="number" id="harga" name="harga" class="form-input" placeholder="Contoh: 250000" value="<%= paket.harga %>" required min="0">
+          <input type="number" id="harga" name="harga" class="form-input" placeholder="Contoh: 250000" value="<%= paket.harga %>" required min="0" step="any">
+          <span id="err_harga" class="paket-error-msg"></span>
         </div>
 
-        <!-- Status -->
         <div class="form-group">
           <label for="status">Status Paket <span class="text-danger">*</span></label>
           <select id="status" name="status" class="form-input" required>
             <option value="Aktif" <%= paket.status === 'Aktif' ? 'selected' : '' %>>Aktif</option>
             <option value="Nonaktif" <%= paket.status === 'Nonaktif' ? 'selected' : '' %>>Nonaktif</option>
           </select>
+          <span id="err_status" class="paket-error-msg"></span>
         </div>
 
-        <!-- Deskripsi (Full Row) -->
         <div class="form-group style-full-col" style="grid-column: span 2;">
           <label for="deskripsi">Deskripsi Fasilitas <small class="text-muted">(Opsional)</small></label>
-          <textarea id="deskripsi" name="deskripsi" class="form-input" rows="3" placeholder="Tuliskan keuntungan dan fasilitas paket ini..."><%= paket.deskripsi %></textarea>
+          <textarea id="deskripsi" name="deskripsi" class="form-input" rows="3" maxlength="300" placeholder="Tuliskan keuntungan dan fasilitas paket ini..."><%= paket.deskripsi %></textarea>
+          <div class="paket-char-row">
+            <span id="err_deskripsi" class="paket-error-msg"></span>
+            <span id="deskripsiCharCount" class="paket-char-count">0 / 300 karakter</span>
+          </div>
         </div>
       </div>
 
-      <!-- Tombol Aksi Simpan & Batal -->
-      <div class="form-actions mt-4">
+      <!-- Live Preview sebelum disubmit -->
+      <div class="paket-preview-card">
+        <p class="paket-preview-title">Pratinjau Paket Membership</p>
+        <div class="paket-preview-grid">
+          <div class="paket-preview-item">
+            <span class="paket-preview-label">Nama Paket</span>
+            <span id="previewNamaPaket" class="paket-preview-value">-</span>
+          </div>
+          <div class="paket-preview-item">
+            <span class="paket-preview-label">Durasi</span>
+            <span id="previewDurasi" class="paket-preview-value">-</span>
+          </div>
+          <div class="paket-preview-item">
+            <span class="paket-preview-label">Harga</span>
+            <span id="previewHarga" class="paket-preview-value">-</span>
+          </div>
+          <div class="paket-preview-item">
+            <span class="paket-preview-label">Status</span>
+            <span id="previewStatusPaket" class="paket-preview-value">-</span>
+          </div>
+          <div class="paket-preview-item" style="grid-column: span 2;">
+            <span class="paket-preview-label">Deskripsi</span>
+            <span id="previewDeskripsi" class="paket-preview-value">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
         <button type="submit" class="btn-hero-primary">
-          <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Data
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Data
         </button>
         <a href="/paket" class="btn-hero-secondary">Batal</a>
       </div>
@@ -77,4 +104,7 @@
   </div>
 </main>
 
+<div id="paketToast" class="paket-toast" role="status" aria-live="polite"></div>
+
+<script src="/js/paket.js" defer></script>
 <%- include('../partials/footer') %>

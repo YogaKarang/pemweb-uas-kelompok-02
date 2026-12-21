@@ -1,14 +1,13 @@
 <%- include('../partials/header') %>
 
-<!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/paket.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
-  <div class="page-toolbar mb-3">
+  <div class="page-toolbar">
     <div>
-      <h2 class="fw-bold text-white mb-1">Paket Membership</h2>
-      <p class="text-muted small mb-0">Kelola pilihan durasi, harga, dan fasilitas paket keanggotaan gym.</p>
+      <h2>Paket Membership</h2>
+      <p class="text-muted">Kelola pilihan durasi, harga, dan fasilitas paket keanggotaan gym.</p>
     </div>
     <div>
       <a href="/paket/tambah" class="btn-hero-primary">
@@ -17,56 +16,87 @@
     </div>
   </div>
 
-  <!-- Alert Notifikasi Jika Gagal Hapus -->
   <% if (typeof pesanError !== 'undefined' && pesanError) { %>
-    <div class="alert alert--err mb-4">
-      <i class="fa-solid fa-circle-exclamation me-2"></i>
+    <div class="alert alert--err">
+      <i class="fa-solid fa-circle-exclamation"></i>
       <%= pesanError %>
     </div>
   <% } %>
 
-  <!-- Table Container Dark Glassmorphism -->
-  <div class="glass-card p-3">
+  <div class="glass-card">
+    <div class="paket-toolbar">
+      <div class="paket-filters">
+        <div class="paket-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            id="paketSearch"
+            class="paket-search-input"
+            placeholder="Cari nama paket, durasi, atau deskripsi..."
+            autocomplete="off"
+          >
+        </div>
+        <select id="paketStatusFilter" class="paket-status-select" aria-label="Filter status paket">
+          <option value="Semua">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Nonaktif">Nonaktif</option>
+        </select>
+      </div>
+      <div class="paket-counter">
+        Menampilkan <strong id="paketCountShown"><%= (typeof pakets !== 'undefined' && pakets) ? pakets.length : 0 %></strong>
+        dari <strong id="paketCountTotal"><%= (typeof pakets !== 'undefined' && pakets) ? pakets.length : 0 %></strong> paket
+      </div>
+    </div>
+
     <div class="table-wrap">
       <table class="table-custom">
         <thead>
           <tr>
-            <th class="text-center" style="width: 50px;">No</th>
+            <th style="text-align: center; width: 50px;">No</th>
             <th>Nama Paket</th>
             <th>Durasi</th>
             <th>Harga</th>
             <th>Deskripsi</th>
-            <th class="text-center">Status</th>
-            <th class="text-center" style="width: 140px;">Aksi</th>
+            <th style="text-align: center;">Status</th>
+            <th style="text-align: center; width: 245px;">Aksi</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="paketTableBody">
           <% if (pakets && pakets.length > 0) { %>
-            <% pakets.forEach((p, index) => { %>
-              <tr>
-                <td class="text-center font-weight-bold" style="color: #94a3b8;"><%= index + 1 %></td>
-                <td>
-                  <span class="fw-semibold text-white"><%= p.nama_paket %></span>
-                </td>
-                <td><i class="fa-solid fa-clock text-muted me-1 small"></i> <%= p.durasi_hari %> hari</td>
-                <td class="fw-semibold text-info">
-                  Rp <%= Number(p.harga).toLocaleString('id-ID') %>
-                </td>
-                <td style="max-width: 280px; color: #cbd5e1;"><%= p.deskripsi || '-' %></td>
-                <td class="text-center">
+            <% pakets.forEach((p, index) => {
+              const displayHarga = 'Rp ' + Number(p.harga).toLocaleString('id-ID');
+              const displayDeskripsi = p.deskripsi || '-';
+            %>
+              <tr
+                data-paket-row
+                data-nama="<%= p.nama_paket %>"
+                data-durasi="<%= p.durasi_hari %>"
+                data-harga="<%= displayHarga %>"
+                data-deskripsi="<%= displayDeskripsi %>"
+                data-status="<%= p.status %>"
+              >
+                <td style="text-align: center;" class="js-row-number"><%= index + 1 %></td>
+                <td><strong><%= p.nama_paket %></strong></td>
+                <td><i class="fa-solid fa-clock text-muted"></i> <%= p.durasi_hari %> hari</td>
+                <td class="paket-price"><%= displayHarga %></td>
+                <td style="max-width: 280px;"><%= displayDeskripsi %></td>
+                <td style="text-align: center;">
                   <% if (p.status === 'Aktif') { %>
                     <span class="badge-status badge-status--active">Aktif</span>
                   <% } else { %>
                     <span class="badge-status badge-status--inactive">Nonaktif</span>
                   <% } %>
                 </td>
-                <td class="text-center">
-                  <div class="d-flex justify-content-center gap-2">
+                <td style="text-align: center;">
+                  <div class="paket-actions">
+                    <button type="button" class="btn-action btn-action--detail js-btn-detail" title="Lihat Detail">
+                      <i class="fa-solid fa-eye"></i> Detail
+                    </button>
                     <a href="/paket/edit/<%= p.id %>" class="btn-action btn-action--edit" title="Edit Data">
                       <i class="fa-solid fa-pen-to-square"></i> Edit
                     </a>
-                    <form action="/paket/hapus/<%= p.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus paket ini?');">
-                      <button type="submit" class="btn-action btn-action--delete" title="Hapus Data">
+                    <form action="/paket/hapus/<%= p.id %>" method="POST">
+                      <button type="button" class="btn-action btn-action--delete js-btn-delete" title="Hapus Data">
                         <i class="fa-solid fa-trash"></i> Hapus
                       </button>
                     </form>
@@ -74,10 +104,12 @@
                 </td>
               </tr>
             <% }) %>
+            <tr id="paketEmptyFilter" class="paket-empty-filter">
+              <td colspan="7">Tidak ada data paket yang cocok dengan pencarian atau filter.</td>
+            </tr>
           <% } else { %>
             <tr>
-              <td colspan="7" class="text-center py-4 text-muted">
-                <i class="fa-solid fa-box-open fs-3 d-block mb-2"></i>
+              <td colspan="7" style="text-align: center; padding: 2rem;">
                 Belum ada data paket keanggotaan terdaftar.
               </td>
             </tr>
@@ -88,4 +120,61 @@
   </div>
 </main>
 
+<!-- Custom Modal Konfirmasi Hapus -->
+<div id="paketDeleteModal" class="paket-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="deletePaketTitle">
+  <div class="paket-modal">
+    <div class="paket-modal-header">
+      <h3 id="deletePaketTitle" class="paket-modal-title">Konfirmasi Hapus</h3>
+      <button type="button" class="paket-modal-close" data-modal-close aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="paket-modal-body">
+      <p id="paketDeleteInfo" style="margin: 0;">Apakah Anda yakin ingin menghapus paket ini?</p>
+    </div>
+    <div class="paket-modal-footer">
+      <button type="button" class="paket-btn paket-btn--cancel" data-modal-close>Batal</button>
+      <button type="button" id="btnConfirmDeletePaket" class="paket-btn paket-btn--danger">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Modal Detail Paket -->
+<div id="paketDetailModal" class="paket-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="detailPaketTitle">
+  <div class="paket-modal">
+    <div class="paket-modal-header">
+      <h3 id="detailPaketTitle" class="paket-modal-title">Detail Paket Membership</h3>
+      <button type="button" class="paket-modal-close" data-modal-close aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="paket-modal-body">
+      <div class="paket-detail-list">
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Nama Paket</span>
+          <span id="detailNamaPaket" class="paket-detail-val">-</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Durasi</span>
+          <span id="detailDurasi" class="paket-detail-val">-</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Harga</span>
+          <span id="detailHarga" class="paket-detail-val">-</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Status</span>
+          <span id="detailStatusPaket" class="paket-detail-val">-</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Deskripsi</span>
+          <span id="detailDeskripsi" class="paket-detail-val">-</span>
+        </div>
+      </div>
+    </div>
+    <div class="paket-modal-footer">
+      <button type="button" class="paket-btn paket-btn--cancel" data-modal-close>Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="paketToast" class="paket-toast" role="status" aria-live="polite"></div>
+
+<script src="/js/paket.js" defer></script>
 <%- include('../partials/footer') %>
