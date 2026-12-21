@@ -2,6 +2,7 @@
 
 <!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/booking.css">
 
 <main class="container container-home">
   <!-- Toolbar Header Halaman -->
@@ -17,7 +18,7 @@
     </div>
   </div>
 
-  <!-- Container Form Glassmorphism -->
+  <!-- Container Form -->
   <div class="glass-card form-glass-container">
     <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
       <div class="alert alert--err mb-4">
@@ -30,7 +31,7 @@
       </div>
     <% } %>
 
-    <form action="<%= action %>" method="POST">
+    <form id="bookingForm" action="<%= action %>" method="POST" novalidate>
       <div class="form-grid">
         <!-- Pilih Member -->
         <div class="form-group">
@@ -45,24 +46,34 @@
               <% }); %>
             <% } %>
           </select>
+          <span id="err_id_member" class="booking-error-msg"></span>
         </div>
 
         <!-- Jenis Latihan -->
         <div class="form-group">
           <label for="jenis_latihan">Jenis Latihan <span class="text-danger">*</span></label>
-          <input type="text" id="jenis_latihan" name="jenis_latihan" class="form-input" placeholder="Contoh: Personal Trainer / Yoga / Gym Bebas" value="<%= booking.jenis_latihan %>" required>
+          <select id="jenis_latihan" name="jenis_latihan" class="form-input" required>
+            <option value="" disabled <%= !booking.jenis_latihan ? 'selected' : '' %>>-- Pilih Jenis Latihan --</option>
+            <option value="Gym Bebas" <%= booking.jenis_latihan === 'Gym Bebas' ? 'selected' : '' %>>Gym Bebas</option>
+            <option value="Kelas Yoga" <%= booking.jenis_latihan === 'Kelas Yoga' ? 'selected' : '' %>>Kelas Yoga</option>
+            <option value="Zumba" <%= booking.jenis_latihan === 'Zumba' ? 'selected' : '' %>>Zumba</option>
+            <option value="Personal Trainer" <%= booking.jenis_latihan === 'Personal Trainer' ? 'selected' : '' %>>Personal Trainer</option>
+          </select>
+          <span id="err_jenis_latihan" class="booking-error-msg"></span>
         </div>
 
         <!-- Tanggal Booking -->
         <div class="form-group">
           <label for="tanggal_booking">Tanggal Latihan <span class="text-danger">*</span></label>
-          <input type="date" id="tanggal_booking" name="tanggal_booking" class="form-input" value="<%= booking.tanggal_booking ? new Date(booking.tanggal_booking).toISOString().split('T')[0] : '' %>" required>
+          <input type="date" id="tanggal_booking" name="tanggal_booking" class="form-input" value="<%= booking.tanggal_iso || (booking.tanggal_booking ? new Date(booking.tanggal_booking).toISOString().split('T')[0] : '') %>" required>
+          <span id="err_tanggal_booking" class="booking-error-msg"></span>
         </div>
 
         <!-- Jam Mulai -->
         <div class="form-group">
           <label for="jam_mulai">Jam Mulai <span class="text-danger">*</span></label>
           <input type="time" id="jam_mulai" name="jam_mulai" class="form-input" value="<%= booking.jam_mulai %>" required>
+          <span id="err_jam_mulai" class="booking-error-msg"></span>
         </div>
 
         <!-- Status -->
@@ -73,12 +84,48 @@
             <option value="Selesai" <%= booking.status === 'Selesai' ? 'selected' : '' %>>Selesai</option>
             <option value="Dibatalkan" <%= booking.status === 'Dibatalkan' ? 'selected' : '' %>>Dibatalkan</option>
           </select>
+          <span id="err_status" class="booking-error-msg"></span>
         </div>
 
         <!-- Catatan -->
         <div class="form-group" style="grid-column: span 2;">
           <label for="catatan">Catatan Tambahan <small class="text-muted">(Opsional)</small></label>
-          <textarea id="catatan" name="catatan" class="form-input" rows="3" placeholder="Contoh: Membawa matras sendiri / Fokus latihan beban atas..."><%= booking.catatan %></textarea>
+          <textarea id="catatan" name="catatan" class="form-input" rows="3" maxlength="200" placeholder="Contoh: Membawa matras sendiri / Fokus latihan beban atas..."><%= booking.catatan %></textarea>
+          <div class="booking-char-row">
+            <span id="err_catatan" class="booking-error-msg"></span>
+            <span id="catatanCharCount" class="booking-char-count">0 / 200 karakter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Preview sebelum disubmit -->
+      <div class="booking-preview-card">
+        <p class="booking-preview-title">Pratinjau Jadwal Booking</p>
+        <div class="booking-preview-grid">
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Member</span>
+            <span id="previewMember" class="booking-preview-value">-</span>
+          </div>
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Jenis Latihan</span>
+            <span id="previewJenis" class="booking-preview-value">-</span>
+          </div>
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Tanggal</span>
+            <span id="previewTanggal" class="booking-preview-value">-</span>
+          </div>
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Jam Mulai</span>
+            <span id="previewJam" class="booking-preview-value">-</span>
+          </div>
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Status</span>
+            <span id="previewStatus" class="booking-preview-value">-</span>
+          </div>
+          <div class="booking-preview-item">
+            <span class="booking-preview-label">Catatan</span>
+            <span id="previewCatatan" class="booking-preview-value">-</span>
+          </div>
         </div>
       </div>
 
@@ -93,4 +140,7 @@
   </div>
 </main>
 
+<div id="bookingToast" class="booking-toast" role="status" aria-live="polite"></div>
+
+<script src="/js/booking.js" defer></script>
 <%- include('../partials/footer') %>

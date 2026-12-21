@@ -1,133 +1,39 @@
-# UTS Pemrograman Web - Sistem Manajemen Gym (GYM FORGE)
+# GYM FORGE — Sistem Manajemen Keanggotaan Gym
 
-Aplikasi web monolit Server-Side Rendering (SSR) berbasis **Node.js, Express, EJS, dan MySQL** dengan arsitektur **MVC**, connection pool berbasis Promise (`mysql2/promise`), prepared statement (`?`), serta antarmuka modern berkonsep **Dark Glassmorphism** yang memenuhi standar aksesibilitas WCAG.
+Proyek **Milestone 1 Ujian Akhir Semester (UAS)** mata kuliah **Pemrograman Web (4 SKS)**, Semester Ganjil 2026/2027, Program Studi S1 Teknologi Informasi, Fakultas Teknik dan Informatika, Universitas Pendidikan Nasional.
 
-## Anggota dan Pembagian Modul
+Aplikasi web berbasis **Node.js, Express, EJS (SSR), dan MySQL** yang dikembangkan dari proyek UTS dengan modernisasi lapisan frontend menggunakan **Vanilla JavaScript (ES6+)** dan manipulasi **DOM** sisi klien (tanpa REST API / Fetch API pada tahap Milestone 1).
 
-| Anggota | Modul (Entitas) | Tabel | Prefix Rute | Branch Fitur |
-| ----- | ----- | ----- | ----- | ----- |
-| **Gusin_42530034** | Data Member | `member` | `/member` | `feat/member` |
-| **Mathew_42530042** | Paket Membership | `paket_membership` | `/paket` | `feat/paket` |
-| **Dika_42530015** | Transaksi | `transaksi` | `/transaksi` | `feat/transaksi` |
-| **Yoga_42530013** | Booking Latihan | `booking_latihan` | `/booking` | `feat/booking` |
+## Identitas Kelompok
 
-### Relasi Antartabel (ERD):
+- **Nama Aplikasi:** GYM FORGE
+- **Nomor Kelompok:** Kelompok 02
+- **Repositori:** https://github.com/YogaKarang/pemweb-uas-kelompok-02
+- **Database:** `db_gym`
 
-```
-paket_membership (1) ──< transaksi >── (1) member (1) ──< booking_latihan
-```
+### Anggota Tim
 
-* `transaksi.id_member` mengacu ke `member.id`, dan `transaksi.id_paket` mengacu ke `paket_membership.id`.
-* `booking_latihan.id_member` mengacu ke `member.id`.
-* **Constraint Safety**: Semua *Foreign Key* memakai `ON DELETE RESTRICT`. Controller menangkap galat database `ER_ROW_IS_REFERENCED_2` dan menampilkan pesan yang ramah kepada pengguna tanpa memicu error 500.
+| No | Nama Lengkap | NIM | Akun GitHub | Modul |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | [I Wayan Yoga Karang Saputra] | [42530013] | `@YogaKarang` | Booking Latihan |
+| 2 | [I Komang Dika Gus Septa] | [42530015] | `@I-Komang-Dika-Gus-Septa` | Transaksi |
+| 3 | [Gede Bagus Indra Tanaya] | [42530034] | `@gusinpng` | Member |
+| 4 | [Matthew Friarel Panjaitan] | [42530042] | `@Matthslayer` | Paket Membership |
 
-## Fitur Utama & Keunggulan
+## Pembagian Modul Frontend
 
-* **Dark Glassmorphism UI/UX**: Tampilan modern menggunakan efek *blur backdrop-filter*, *sticky navbar*, serta skema warna kontras tinggi yang aman diakses (*WCAG Compliant*).
-* **Penanganan Validasi Sisi Server**: Pengecekan *type constraint* dan *range validation* dilakukan secara ketat sebelum query dipanggil (mencegah data cacat masuk ke database).
-* **Pola PRG (Post-Redirect-Get)**: Seluruh pemrosesan form POST diakhiri dengan `res.redirect()` untuk mencegah duplikasi submission saat halaman di-refresh.
-* **Arsitektur Modular EJS**: Menggunakan `views/partials/` (`header.ejs`, `navbar.ejs`, `footer.ejs`) untuk menghindari duplikasi kode HTML (Prinsip *DRY*).
+Seluruh anggota menggunakan tema global bersama (`public/css/style.css` — **Soft Linen & Sage** dengan font **Barlow Condensed** dan **Inter**) serta memisahkan aset CSS & JavaScript masing-masing agar tidak terjadi konflik.
 
-## Cara Menjalankan Aplikasi
+| Anggota | Branch Fitur | Berkas JS & CSS | Fitur Interaktivitas DOM & Validasi Regex |
+| :--- | :--- | :--- | :--- |
+| **Yoga** | `feature/frontend-booking-yoga` | `public/js/booking.js`<br>`public/css/booking.css` | Custom Modal Hapus & Detail (`classList`, tombol Batal, klik luar, `Escape`), Toast notification, Event Delegation (`closest()`), validasi Regex real-time (`input`/`change` & `submit`, `textContent` anti-XSS), *live search*, filter status, penghitung data tampil, *live preview* jadwal, dan penghitung karakter catatan. |
+| **Dika** | `feature/frontend-transaksi-dika` | `public/js/transaksi.js`<br>`public/css/transaksi.css` | Custom Modal berbasis `classList`, Event Delegation (`closest()`), validasi formulir berbasis Regex (`textContent`), serta filter/pratinjau dinamis tanpa reload halaman. |
+| **Gus Indra** | `feature/frontend-member-gusin` | `public/js/member.js`<br>`public/css/member.css` | Custom Modal berbasis `classList`, Event Delegation (`closest()`), validasi formulir berbasis Regex (`textContent`), serta interaksi DOM dinamis pada modul Member. |
+| **Mathew** | `feature/frontend-paket-mathew` | `public/js/paket.js`<br>`public/css/paket.css` | Custom Modal Hapus & Detail (`classList`, tombol Batal, klik luar, `Escape`), Toast notification, Event Delegation (`closest()`), validasi Regex real-time (`input`/`change` & `submit`, `textContent` anti-XSS), *live search*, filter status, penghitung data tampil, *live preview* paket (`Rp`), dan penghitung karakter deskripsi. |
 
-1. **Clone Repositori**
+## Panduan Instalasi Lokal
+
+1. **Clone repositori:**
    ```bash
-   git clone https://github.com/YogaKarang/pemweb-uts-kelompok-2.git
-   cd pemweb-uts-kelompok-2
-   npm install
-   ```
-
-2. **Siapkan Variabel Lingkungan (.env)**
-   Salin `.env.example` menjadi `.env`, lalu sesuaikan konfigurasi kredensial MySQL milik Anda:
-   ```bash
-   cp .env.example .env
-   ```
-   *(Catatan: Berkas `.env` telah diabaikan oleh Git via `.gitignore` demi keamanan).*
-
-3. **Impor Skema Database**
-   Jalankan seluruh isi file `database.sql` pada MySQL Client Anda (phpMyAdmin, DBeaver, atau MySQL Workbench). Skrip ini akan membuat database `db_gym`, 4 tabel entitas, relasi *Foreign Key*, beserta data sampel pendukung.
-
-4. **Jalankan Server Development**
-   ```bash
-   npm run dev
-   ```
-   Server akan aktif di `http://localhost:3000` dengan indikator koneksi MySQL Pool aman di terminal.
-
-## Struktur Proyek
-
-```
-├── app.js                         # Entry point: Middleware, Helper, dan Global Error Handler
-├── database.sql                   # DDL & Data sampel awal (db_gym)
-├── .env.example                   # Template variabel lingkungan
-├── config/
-│   └── database.js                # Konfigurasi mysql2/promise Connection Pool
-├── controllers/                   # Logika kontroler request/response
-│   ├── home.controller.js         # Dashboard statistik & statistik fallback
-│   ├── member.controller.js
-│   ├── paket.controller.js
-│   ├── transaksi.controller.js
-│   ├── booking.controller.js
-│   └── error.controller.js        # Error handler terpusat (404 & 500)
-├── models/                        # Layer Query SQL (Prepared Statement)
-│   ├── member.model.js
-│   ├── paket.model.js
-│   ├── transaksi.model.js
-│   └── booking.model.js
-├── routes/                        # Pendaftaran rute aplikasi
-│   ├── index.js                    # Hub rute utama
-│   ├── member.routes.js
-│   ├── paket.routes.js
-│   ├── transaksi.routes.js
-│   └── booking.routes.js
-├── views/                         # Template Engine (EJS)
-│   ├── pages/                     # Tampilan halaman per modul (List & Form)
-│   └── partials/                  # Dynamic Header, Sticky Navbar, & Footer
-└── public/
-    ├── css/style.css              # Custom Glassmorphism Stylesheet
-    └── images/                    # Aset gambar & logo aplikasi
-```
-
-## Rute CRUD & Standardisasi Modul
-
-Setiap modul entitas mengimplementasikan struktur rute RESTful standar sebagai berikut:
-
-| Operasi | HTTP Method | Endpoint Rute | Aksi Controller |
-| ----- | ----- | ----- | ----- |
-| **Read (All)** | GET | `/[modul]` | Menampilkan tabel data & fitur *search* |
-| **Form Tambah** | GET | `/[modul]/tambah` | Menampilkan form input data baru |
-| **Create** | POST | `/[modul]/tambah` | Menyimpan data $\rightarrow$ `res.redirect('/[modul]')` |
-| **Form Edit** | GET | `/[modul]/edit/:id` | Menampilkan form dengan data *pre-filled* |
-| **Update** | POST | `/[modul]/edit/:id` | Memperbarui data $\rightarrow$ `res.redirect('/[modul]')` |
-| **Delete** | POST | `/[modul]/hapus/:id` | Menghapus data $\rightarrow$ `res.redirect('/[modul]')` |
-
-### Helper Global yang Tersedia di View:
-* `formatRupiah(angka)`: Mengubah angka numerik ke format mata uang Rupiah (`Rp 150.000`).
-* `formatTanggal(teks)`: Format tanggal standar Indonesia (`DD MMMM YYYY`).
-* `formatJam(teks)`: Format waktu/jam (`HH:mm WITA`).
-
-## Aturan Kerja Git & Kolaborasi Tim
-
-1. **Gunakan Feature Branch**: Dilarang melakukan commit langsung pada branch `main`. Buat branch fitur masing-masing:
-   ```bash
-   git switch -c feat/nama-modul
-   ```
-
-2. **Format Commit**: Gunakan konvensi **Conventional Commits**:
-   * `feat:` Penambahan fitur baru.
-   * `fix:` Perbaikan bug / error.
-   * `refactor:` Perapian kode tanpa mengubah fungsionalitas.
-   * `style:` Perbaikan antarmuka / CSS.
-   * `docs:` Pembaruan dokumentasi.
-
-3. **Sinkronisasi Berkala**:
-   ```bash
-   git switch main
-   git pull origin main
-   git switch feat/nama-modul
-   git merge main
-   ```
-
-4. **Penggabungan Kode (Pull Request)**:
-   * Penggabungan kode wajib melalui **Pull Request (PR)** di GitHub.
-   * Pilih opsi **Create a merge commit** (atau *Rebase and merge*). **DILARANG** menggunakan *Squash and merge* agar riwayat commit seluruh kontributor tetap terjaga di grafik *Contributors*.
-   * Jika terjadi *Merge Conflict* yang kompleks, selesaikan secara lokal di VS Code dengan menjalankan `git pull origin main` di branch fitur, atur *Accept Both Changes*, lalu push kembali.
+   git clone [https://github.com/YogaKarang/pemweb-uas-kelompok-02.git](https://github.com/YogaKarang/pemweb-uas-kelompok-02.git)
+   cd pemweb-uas-kelompok-02
