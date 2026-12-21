@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Helper: Toast notification (pengganti alert)
+
   const toastEl = document.getElementById('bookingToast');
   let toastTimer = null;
 
@@ -17,9 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   };
 
-  // =========================================================================
-  // 1. HALAMAN DAFTAR BOOKING (booking-list.ejs)
-  // =========================================================================
   const tableBody = document.getElementById('bookingTableBody');
   const searchInput = document.getElementById('bookingSearch');
   const statusFilter = document.getElementById('bookingStatusFilter');
@@ -27,13 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const countTotal = document.getElementById('bookingCountTotal');
   const emptyFilterRow = document.getElementById('bookingEmptyFilter');
 
-  // Custom Modal Hapus
   const deleteModal = document.getElementById('bookingDeleteModal');
   const deleteInfoText = document.getElementById('bookingDeleteInfo');
   const confirmDeleteBtn = document.getElementById('btnConfirmDeleteBooking');
   let pendingDeleteForm = null;
 
-  // Custom Modal Detail
   const detailModal = document.getElementById('bookingDetailModal');
   const detailMember = document.getElementById('detailMember');
   const detailJenis = document.getElementById('detailJenis');
@@ -60,7 +55,6 @@ document.addEventListener('DOMContentLoaded', () => {
     pendingDeleteForm = null;
   };
 
-  // Tutup modal via tombol Batal / X atau klik area luar overlay
   document.querySelectorAll('.booking-modal-overlay').forEach((overlay) => {
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay || event.target.closest('[data-modal-close]')) {
@@ -69,14 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Tutup modal via tombol Escape
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeAllModals();
     }
   });
 
-  // Event Delegation pada <tbody> untuk tombol Detail dan Hapus
   if (tableBody) {
     tableBody.addEventListener('click', (event) => {
       const detailBtn = event.target.closest('.js-btn-detail');
@@ -122,7 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Live Search & Filter Status tanpa reload halaman
   const applyBookingFilter = () => {
     if (!tableBody) return;
     const rows = Array.from(tableBody.querySelectorAll('tr[data-booking-row]'));
@@ -169,9 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (statusFilter) statusFilter.addEventListener('change', applyBookingFilter);
   applyBookingFilter();
 
-  // =========================================================================
-  // 2. HALAMAN FORM BOOKING (booking-form.ejs)
-  // =========================================================================
   const bookingForm = document.getElementById('bookingForm');
   if (bookingForm) {
     const fields = {
@@ -194,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const charCountEl = document.getElementById('catatanCharCount');
 
-    // Elemen Live Preview
+
     const previewEls = {
       member: document.getElementById('previewMember'),
       jenis: document.getElementById('previewJenis'),
@@ -204,7 +192,6 @@ document.addEventListener('DOMContentLoaded', () => {
       catatan: document.getElementById('previewCatatan'),
     };
 
-    // Pola Regex validasi sisi klien
     const validators = {
       id_member: (val) => ({
         valid: /^[1-9]\d*$/.test(val.trim()),
@@ -297,7 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Validasi real-time saat mengetik / memilih
     Object.keys(fields).forEach((key) => {
       const el = fields[key];
       if (!el) return;
@@ -308,7 +294,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Validasi akhir saat submit
     bookingForm.addEventListener('submit', (event) => {
       let allValid = true;
       let firstInvalidEl = null;

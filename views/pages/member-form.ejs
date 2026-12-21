@@ -1,4 +1,6 @@
 <%- include('../partials/header') %>
+<link rel="stylesheet" href="/css/member.css">
+<script src="/js/member.js" defer></script>
 
 <!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -30,24 +32,27 @@
       </div>
     <% } %>
 
-    <form action="<%= action %>" method="POST">
+    <form id="memberForm" action="<%= action %>" method="POST" novalidate>
       <div class="form-grid">
         <!-- Nama Lengkap -->
         <div class="form-group">
           <label for="nama">Nama Member <span class="text-danger">*</span></label>
           <input type="text" id="nama" name="nama" class="form-input" placeholder="Masukkan nama lengkap" value="<%= member.nama %>" required>
+          <small id="error-nama" class="error-text"></small>
         </div>
 
         <!-- No HP -->
         <div class="form-group">
           <label for="no_hp">No. HP / Whatsapp <span class="text-danger">*</span></label>
           <input type="text" id="no_hp" name="no_hp" class="form-input" placeholder="Contoh: 081234567890" value="<%= member.no_hp %>" required>
+          <small id="error-no_hp" class="error-text"></small>
         </div>
 
         <!-- Email -->
         <div class="form-group">
           <label for="email">Alamat Email <small class="text-muted">(Opsional)</small></label>
           <input type="email" id="email" name="email" class="form-input" placeholder="contoh@domain.com" value="<%= member.email %>">
+          <small id="error-email" class="error-text"></small>
         </div>
 
         <!-- Jenis Kelamin -->
@@ -58,12 +63,14 @@
             <option value="Laki-laki" <%= member.jenis_kelamin === 'Laki-laki' ? 'selected' : '' %>>Laki-laki</option>
             <option value="Perempuan" <%= member.jenis_kelamin === 'Perempuan' ? 'selected' : '' %>>Perempuan</option>
           </select>
+          <small id="error-jenis_kelamin" class="error-text"></small>
         </div>
 
         <!-- Tanggal Lahir -->
         <div class="form-group">
           <label for="tanggal_lahir">Tanggal Lahir <span class="text-danger">*</span></label>
           <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-input" value="<%= member.tanggal_lahir ? new Date(member.tanggal_lahir).toISOString().split('T')[0] : '' %>" required>
+          <small id="error-tanggal_lahir" class="error-text"></small>
         </div>
 
         <!-- Status -->
@@ -73,6 +80,7 @@
             <option value="Aktif" <%= member.status === 'Aktif' ? 'selected' : '' %>>Aktif</option>
             <option value="Nonaktif" <%= member.status === 'Nonaktif' ? 'selected' : '' %>>Nonaktif</option>
           </select>
+          <small id="error-status" class="error-text"></small>
         </div>
       </div>
 

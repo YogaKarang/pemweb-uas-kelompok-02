@@ -4,9 +4,6 @@
   const TOAST_DURATION_MS = 3200;
   let toastTimer = null;
 
-  /**
-   * 1. Toast Notification (menggantikan alert() bawaan browser)
-   */
   function showToast(message, isError = false) {
     const toast = document.getElementById('trxToast');
     const toastMsg = document.getElementById('trxToastMessage');
@@ -26,9 +23,6 @@
     }, TOAST_DURATION_MS);
   }
 
-  /**
-   * 2. Halaman List (/transaksi): Live Search, Filter, Event Delegation & Custom Modal
-   */
   function initListPage() {
     const tbody = document.getElementById('transaksiTbody');
     const searchInput = document.getElementById('searchInput');
@@ -120,7 +114,6 @@
       }
     }
 
-    // Filter & Search Listeners
     if (searchInput) {
       searchInput.addEventListener('input', applyFilters);
     }
@@ -142,7 +135,6 @@
       filterStatus.addEventListener('change', applyFilters);
     }
 
-    // Event delegation di tbody untuk tombol Hapus
     tbody.addEventListener('click', (event) => {
       const btn = event.target.closest('.js-delete-trigger');
       if (!btn || !tbody.contains(btn)) return;
@@ -153,7 +145,6 @@
       openDeleteModal(form, btn);
     });
 
-    // Kontrol Modal (Batal, backdrop, Escape, Ya Hapus)
     if (deleteModal) {
       deleteModal.addEventListener('click', (event) => {
         const closeTarget = event.target.closest('[data-modal-close="true"]');
@@ -181,13 +172,9 @@
       });
     }
 
-    // Render counter awal saat halaman dibuka
     applyFilters();
   }
 
-  /**
-   * 3. Halaman Form (/transaksi/tambah & /transaksi/edit/:id): Validasi, Auto-fill & Live Preview
-   */
   function initFormPage() {
     const form = document.getElementById('transaksiForm');
     if (!form) return;
@@ -294,7 +281,6 @@
       if (previewTotal) previewTotal.textContent = formatRupiah(totalVal);
     }
 
-    // Auto-fill total_bayar dari data-harga paket jika masih kosong atau 0
     if (idPaket && totalInput) {
       idPaket.addEventListener('change', () => {
         const selectedOpt = idPaket.selectedOptions[0];
@@ -346,7 +332,6 @@
       }
     });
 
-    // Sinkronisasi awal pratinjau (berguna saat mode edit)
     updatePreview();
   }
 
