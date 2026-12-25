@@ -4,7 +4,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
   <div class="page-toolbar mb-3">
     <div>
       <h2 class="fw-bold text-white mb-1"><%= pageTitle %></h2>
@@ -17,7 +16,6 @@
     </div>
   </div>
 
-  <!-- Filter & Search Bar -->
   <div class="trx-toolbar-card">
     <div class="trx-toolbar">
       <div class="trx-toolbar__left">
@@ -49,7 +47,6 @@
     </div>
   </div>
 
-  <!-- Table Container Dark Glassmorphism -->
   <div class="glass-card p-3">
     <div class="table-wrap">
       <table class="table-custom" id="transaksiTable">
@@ -114,8 +111,8 @@
                     <a href="/transaksi/edit/<%= trx.id %>" class="btn-action btn-action--edit" title="Edit Transaksi">
                       <i class="fa-solid fa-pen-to-square"></i> Edit
                     </a>
-                    <form action="/transaksi/destroy/<%= trx.id %>" method="POST" class="trx-delete-form" data-member-name="<%= labelMember %>">
-                      <button type="button" class="btn-action btn-action--delete js-delete-trigger" title="Hapus Transaksi">
+                    <form action="/transaksi/destroy/<%= trx.id %>" method="POST" class="trx-delete-form" data-id="<%= trx.id %>" data-member-name="<%= labelMember %>">
+                      <button type="button" class="btn-action btn-action--delete js-delete-trigger" data-id="<%= trx.id %>" data-member-name="<%= labelMember %>" title="Hapus Transaksi">
                         <i class="fa-solid fa-trash"></i> Hapus
                       </button>
                     </form>
@@ -137,7 +134,6 @@
   </div>
 </main>
 
-<!-- Custom Delete Confirmation Modal -->
 <div id="deleteModal" class="trx-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-hidden="true">
   <div class="trx-modal__backdrop" data-modal-close="true"></div>
   <div class="trx-modal__card">
@@ -152,7 +148,6 @@
   </div>
 </div>
 
-<!-- Toast Container -->
 <div id="trxToast" class="trx-toast" role="status" aria-live="polite">
   <span id="trxToastMessage"></span>
 </div>
