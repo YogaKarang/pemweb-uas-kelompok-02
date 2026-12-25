@@ -1,11 +1,9 @@
 <%- include('../partials/header') %>
 
-<!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="/css/transaksi.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
   <div class="page-toolbar">
     <div>
       <h2 class="fw-bold text-white mb-1"><%= pageTitle %></h2>
@@ -18,7 +16,6 @@
     </div>
   </div>
 
-  <!-- Container Form Glassmorphism -->
   <div class="glass-card form-glass-container">
     <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
       <div class="alert alert--err mb-4">
@@ -31,7 +28,14 @@
       </div>
     <% } %>
 
-    <form action="<%= action %>" method="POST" id="transaksiForm" novalidate>
+    <% const isEdit = Boolean(transaksi && transaksi.id); %>
+    <form
+      action="<%= action %>"
+      method="POST"
+      id="transaksiForm"
+      data-mode="<%= isEdit ? 'edit' : 'create' %>"
+      data-id="<%= isEdit ? transaksi.id : '' %>"
+      novalidate>
       <div class="form-grid">
         <div class="form-group">
           <label for="id_member">Pilih Member <span class="text-danger">*</span></label>
@@ -49,7 +53,6 @@
           <small class="trx-error" data-error-for="id_member" aria-live="polite"></small>
         </div>
 
-        <!-- 2. Pilih Paket -->
         <div class="form-group">
           <label for="id_paket">Pilih Paket <span class="text-danger">*</span></label>
           <select id="id_paket" name="id_paket" class="form-input trx-field" required>
@@ -65,14 +68,12 @@
           <small class="trx-error" data-error-for="id_paket" aria-live="polite"></small>
         </div>
 
-        <!-- 3. Tanggal Transaksi -->
         <div class="form-group">
           <label for="tanggal_transaksi">Tanggal Transaksi <span class="text-danger">*</span></label>
           <input type="date" id="tanggal_transaksi" name="tanggal_transaksi" class="form-input trx-field" value="<%= transaksi.tanggal_transaksi ? new Date(transaksi.tanggal_transaksi).toISOString().split('T')[0] : '' %>" required>
           <small class="trx-error" data-error-for="tanggal_transaksi" aria-live="polite"></small>
         </div>
 
-        <!-- 4. Metode Pembayaran -->
         <div class="form-group">
           <label for="metode_bayar">Metode Pembayaran <span class="text-danger">*</span></label>
           <select id="metode_bayar" name="metode_bayar" class="form-input trx-field" required>
@@ -83,7 +84,6 @@
           <small class="trx-error" data-error-for="metode_bayar" aria-live="polite"></small>
         </div>
 
-        <!-- 5. Status Bayar -->
         <div class="form-group">
           <label for="status_bayar">Status Bayar <span class="text-danger">*</span></label>
           <select id="status_bayar" name="status_bayar" class="form-input trx-field" required>
@@ -93,7 +93,6 @@
           <small class="trx-error" data-error-for="status_bayar" aria-live="polite"></small>
         </div>
 
-        <!-- 6. Total Bayar -->
         <div class="form-group">
           <label for="total_bayar">Total Bayar (Rp) <span class="text-danger">*</span></label>
           <input type="number" id="total_bayar" name="total_bayar" class="form-input trx-field" placeholder="Contoh: 250000" value="<%= transaksi.total_bayar %>" required min="0">
@@ -101,7 +100,6 @@
         </div>
       </div>
 
-      <!-- Ringkasan Live Preview -->
       <aside class="trx-preview" aria-label="Ringkasan transaksi">
         <div class="trx-preview__title">Pratinjau Transaksi</div>
         <div class="trx-preview__grid">
@@ -113,7 +111,6 @@
         </div>
       </aside>
 
-      <!-- Tombol Aksi Simpan & Batal -->
       <div class="form-actions mt-4">
         <button type="submit" class="btn-hero-primary">
           <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Data
@@ -124,7 +121,6 @@
   </div>
 </main>
 
-<!-- Toast Container -->
 <div id="trxToast" class="trx-toast" role="status" aria-live="polite">
   <span id="trxToastMessage"></span>
 </div>
