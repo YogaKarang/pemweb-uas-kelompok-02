@@ -1,11 +1,9 @@
 <%- include('../partials/header') %>
 
-<!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/booking.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
   <div class="page-toolbar">
     <div>
       <h2 class="fw-bold text-white mb-1"><%= pageTitle %></h2>
@@ -18,7 +16,6 @@
     </div>
   </div>
 
-  <!-- Container Form -->
   <div class="glass-card form-glass-container">
     <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
       <div class="alert alert--err mb-4">
@@ -42,7 +39,6 @@
       novalidate
     >
       <div class="form-grid">
-        <!-- Pilih Member -->
         <div class="form-group">
           <label for="id_member">Pilih Member <span class="text-danger">*</span></label>
           <select id="id_member" name="id_member" class="form-input" required>
@@ -58,7 +54,6 @@
           <span id="err_id_member" class="booking-error-msg"></span>
         </div>
 
-        <!-- Jenis Latihan -->
         <div class="form-group">
           <label for="jenis_latihan">Jenis Latihan <span class="text-danger">*</span></label>
           <select id="jenis_latihan" name="jenis_latihan" class="form-input" required>
@@ -71,21 +66,18 @@
           <span id="err_jenis_latihan" class="booking-error-msg"></span>
         </div>
 
-        <!-- Tanggal Booking -->
         <div class="form-group">
           <label for="tanggal_booking">Tanggal Latihan <span class="text-danger">*</span></label>
           <input type="date" id="tanggal_booking" name="tanggal_booking" class="form-input" value="<%= booking.tanggal_iso || (booking.tanggal_booking ? new Date(booking.tanggal_booking).toISOString().split('T')[0] : '') %>" required>
           <span id="err_tanggal_booking" class="booking-error-msg"></span>
         </div>
 
-        <!-- Jam Mulai -->
         <div class="form-group">
           <label for="jam_mulai">Jam Mulai <span class="text-danger">*</span></label>
           <input type="time" id="jam_mulai" name="jam_mulai" class="form-input" value="<%= booking.jam_mulai %>" required>
           <span id="err_jam_mulai" class="booking-error-msg"></span>
         </div>
 
-        <!-- Status -->
         <div class="form-group" style="grid-column: span 2;">
           <label for="status">Status Booking <span class="text-danger">*</span></label>
           <select id="status" name="status" class="form-input" required>
@@ -96,7 +88,6 @@
           <span id="err_status" class="booking-error-msg"></span>
         </div>
 
-        <!-- Catatan -->
         <div class="form-group" style="grid-column: span 2;">
           <label for="catatan">Catatan Tambahan <small class="text-muted">(Opsional)</small></label>
           <textarea id="catatan" name="catatan" class="form-input" rows="3" maxlength="200" placeholder="Contoh: Membawa matras sendiri / Fokus latihan beban atas..."><%= booking.catatan %></textarea>
@@ -107,7 +98,6 @@
         </div>
       </div>
 
-      <!-- Live Preview sebelum disubmit -->
       <div class="booking-preview-card">
         <p class="booking-preview-title">Pratinjau Jadwal Booking</p>
         <div class="booking-preview-grid">
@@ -138,7 +128,6 @@
         </div>
       </div>
 
-      <!-- Tombol Aksi Simpan & Batal -->
       <div class="form-actions mt-4">
         <button type="submit" class="btn-hero-primary">
           <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Data

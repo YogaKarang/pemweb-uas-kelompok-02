@@ -43,7 +43,6 @@ const validateBookingPayload = (body = {}) => {
   };
 };
 
-// GET /api/booking?q=...
 exports.index = async (req, res) => {
   try {
     const q = String(req.query.q || '').trim();
@@ -63,7 +62,6 @@ exports.index = async (req, res) => {
   }
 };
 
-// GET /api/booking/:id
 exports.show = async (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
@@ -97,7 +95,6 @@ exports.show = async (req, res) => {
   }
 };
 
-// POST /api/booking
 exports.create = async (req, res) => {
   try {
     const { errors, data } = validateBookingPayload(req.body);
@@ -134,7 +131,6 @@ exports.create = async (req, res) => {
   }
 };
 
-// PUT /api/booking/:id
 exports.update = async (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
@@ -187,7 +183,6 @@ exports.update = async (req, res) => {
   }
 };
 
-// DELETE /api/booking/:id
 exports.remove = async (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);

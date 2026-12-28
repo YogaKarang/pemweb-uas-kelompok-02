@@ -27,23 +27,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // =========================================================================
-  // 1. HALAMAN DAFTAR BOOKING (booking-list.ejs) — Zero-Reload Fetch API
-  // =========================================================================
   const tableBody = document.getElementById('bookingTableBody');
   const searchInput = document.getElementById('bookingSearch');
   const statusFilter = document.getElementById('bookingStatusFilter');
   const countShown = document.getElementById('bookingCountShown');
   const countTotal = document.getElementById('bookingCountTotal');
 
-  // Custom Modal Hapus
   const deleteModal = document.getElementById('bookingDeleteModal');
   const deleteInfoText = document.getElementById('bookingDeleteInfo');
   const confirmDeleteBtn = document.getElementById('btnConfirmDeleteBooking');
   let pendingDeleteId = null;
   let pendingDeleteLabel = '';
 
-  // Custom Modal Detail
   const detailModal = document.getElementById('bookingDetailModal');
   const detailMember = document.getElementById('detailMember');
   const detailJenis = document.getElementById('detailJenis');
@@ -349,9 +344,6 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchBookings();
   }
 
-  // =========================================================================
-  // 2. HALAMAN FORM BOOKING (booking-form.ejs) — Async POST / PUT JSON
-  // =========================================================================
   const bookingForm = document.getElementById('bookingForm');
   if (bookingForm) {
     const submitBtn = bookingForm.querySelector('button[type="submit"]');
