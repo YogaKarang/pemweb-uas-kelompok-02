@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const API_BASE = '/api/paket';
   const toastEl = document.getElementById('paketToast');
   let toastTimer = null;
 
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('is-show');
-    }, 3000);
+    }, 3200);
   };
 
   const formatRupiah = (value) => {
@@ -28,12 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const statusFilter = document.getElementById('paketStatusFilter');
   const countShown = document.getElementById('paketCountShown');
   const countTotal = document.getElementById('paketCountTotal');
-  const emptyFilterRow = document.getElementById('paketEmptyFilter');
 
   const deleteModal = document.getElementById('paketDeleteModal');
   const deleteInfoText = document.getElementById('paketDeleteInfo');
   const confirmDeleteBtn = document.getElementById('btnConfirmDeletePaket');
-  let pendingDeleteForm = null;
+  let pendingDeleteId = null;
+  let pendingDeleteName = '';
 
   const detailModal = document.getElementById('paketDetailModal');
   const detailNama = document.getElementById('detailNamaPaket');
@@ -41,6 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const detailHarga = document.getElementById('detailHarga');
   const detailStatus = document.getElementById('detailStatusPaket');
   const detailDeskripsi = document.getElementById('detailDeskripsi');
+
+  let currentRows = [];
+  let searchTimer = null;
+  let requestSeq = 0;
 
   const openModal = (modalEl) => {
     if (!modalEl) return;
@@ -57,7 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeAllModals = () => {
     closeModal(deleteModal);
     closeModal(detailModal);
-    pendingDeleteForm = null;
+    pendingDeleteId = null;
+    pendingDeleteName = '';
   };
 
   document.querySelectorAll('.paket-modal-overlay').forEach((overlay) => {
@@ -74,18 +80,217 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const renderStateRow = (className, text, withRetry = false) => {
+    if (!tableBody) return;
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 7;
+    td.className = className;
+
+    if (className === 'paket-state-loading') {
+      const spinner = document.createElement('span');
+      spinner.className = 'paket-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      td.appendChild(spinner);
+    }
+
+    const msg = document.createElement('span');
+    msg.textContent = text;
+    td.appendChild(msg);
+
+    if (withRetry) {
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'paket-retry-btn js-btn-retry';
+      retryBtn.textContent = 'Coba Lagi';
+      td.appendChild(retryBtn);
+    }
+
+    tr.appendChild(td);
+    tableBody.replaceChildren(tr);
+  };
+
+  const createActionIcon = (iconClass) => {
+    const icon = document.createElement('i');
+    icon.className = iconClass;
+    return icon;
+  };
+
+  const renderTableRows = (rows) => {
+    if (!tableBody) return;
+    const selectedStatus = statusFilter?.value || 'Semua';
+    const filtered = rows.filter(
+      (item) => selectedStatus === 'Semua' || item.status === selectedStatus
+    );
+
+    if (countShown) countShown.textContent = String(filtered.length);
+    if (countTotal) countTotal.textContent = String(rows.length);
+
+    if (filtered.length === 0) {
+      const hasQuery = Boolean((searchInput?.value || '').trim());
+      const emptyMessage =
+        hasQuery || selectedStatus !== 'Semua'
+          ? 'Tidak ada data paket yang cocok dengan pencarian atau filter.'
+          : 'Belum ada data paket keanggotaan terdaftar.';
+      renderStateRow('paket-state-empty', emptyMessage, false);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach((p, index) => {
+      const displayHarga = formatRupiah(p.harga);
+      const displayDeskripsi = p.deskripsi ? String(p.deskripsi) : '-';
+
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-paket-row', '');
+      tr.dataset.id = String(p.id);
+      tr.dataset.nama = p.nama_paket || '';
+      tr.dataset.durasi = String(p.durasi_hari ?? '');
+      tr.dataset.harga = displayHarga;
+      tr.dataset.deskripsi = displayDeskripsi;
+      tr.dataset.status = p.status || '';
+
+      // No
+      const tdNo = document.createElement('td');
+      tdNo.style.textAlign = 'center';
+      tdNo.className = 'js-row-number';
+      tdNo.textContent = String(index + 1);
+      tr.appendChild(tdNo);
+
+      // Nama Paket
+      const tdNama = document.createElement('td');
+      const strongNama = document.createElement('strong');
+      strongNama.textContent = p.nama_paket || '-';
+      tdNama.appendChild(strongNama);
+      tr.appendChild(tdNama);
+
+      // Durasi
+      const tdDurasi = document.createElement('td');
+      tdDurasi.appendChild(createActionIcon('fa-solid fa-clock text-muted'));
+      tdDurasi.appendChild(document.createTextNode(` ${p.durasi_hari} hari`));
+      tr.appendChild(tdDurasi);
+
+      // Harga
+      const tdHarga = document.createElement('td');
+      tdHarga.className = 'paket-price';
+      tdHarga.textContent = displayHarga;
+      tr.appendChild(tdHarga);
+
+      // Deskripsi
+      const tdDesk = document.createElement('td');
+      tdDesk.style.maxWidth = '280px';
+      tdDesk.textContent = displayDeskripsi;
+      tr.appendChild(tdDesk);
+
+      // Status
+      const tdStatus = document.createElement('td');
+      tdStatus.style.textAlign = 'center';
+      const badge = document.createElement('span');
+      badge.className =
+        p.status === 'Aktif'
+          ? 'badge-status badge-status--active'
+          : 'badge-status badge-status--inactive';
+      badge.textContent = p.status || 'Nonaktif';
+      tdStatus.appendChild(badge);
+      tr.appendChild(tdStatus);
+
+      // Aksi
+      const tdAksi = document.createElement('td');
+      tdAksi.style.textAlign = 'center';
+      const actions = document.createElement('div');
+      actions.className = 'paket-actions';
+
+      const btnDetail = document.createElement('button');
+      btnDetail.type = 'button';
+      btnDetail.className = 'btn-action btn-action--detail js-btn-detail';
+      btnDetail.title = 'Lihat Detail';
+      btnDetail.appendChild(createActionIcon('fa-solid fa-eye'));
+      btnDetail.appendChild(document.createTextNode(' Detail'));
+
+      const linkEdit = document.createElement('a');
+      linkEdit.href = `/paket/edit/${encodeURIComponent(p.id)}`;
+      linkEdit.className = 'btn-action btn-action--edit';
+      linkEdit.title = 'Edit Data';
+      linkEdit.appendChild(createActionIcon('fa-solid fa-pen-to-square'));
+      linkEdit.appendChild(document.createTextNode(' Edit'));
+
+      const btnDelete = document.createElement('button');
+      btnDelete.type = 'button';
+      btnDelete.className = 'btn-action btn-action--delete js-btn-delete';
+      btnDelete.title = 'Hapus Data';
+      btnDelete.appendChild(createActionIcon('fa-solid fa-trash'));
+      btnDelete.appendChild(document.createTextNode(' Hapus'));
+
+      actions.appendChild(btnDetail);
+      actions.appendChild(linkEdit);
+      actions.appendChild(btnDelete);
+      tdAksi.appendChild(actions);
+      tr.appendChild(tdAksi);
+
+      fragment.appendChild(tr);
+    });
+
+    tableBody.replaceChildren(fragment);
+  };
+
+  const fetchPaketList = async (keyword = '') => {
+    if (!tableBody) return;
+    const seq = ++requestSeq;
+    renderStateRow('paket-state-loading', 'Memuat data paket...', false);
+
+    try {
+      const q = keyword.trim();
+      const url = q ? `${API_BASE}?q=${encodeURIComponent(q)}` : API_BASE;
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json' },
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || payload.sukses === false) {
+        throw new Error(payload.pesan || 'Gagal memuat data paket.');
+      }
+
+      if (seq !== requestSeq) return;
+      currentRows = Array.isArray(payload.data) ? payload.data : [];
+      renderTableRows(currentRows);
+    } catch (err) {
+      if (seq !== requestSeq) return;
+      console.error('[PAKET FETCH]', err);
+      if (countShown) countShown.textContent = '0';
+      if (countTotal) countTotal.textContent = '0';
+      renderStateRow(
+        'paket-state-error',
+        err.message || 'Gagal terhubung ke server. Silakan coba lagi.',
+        true
+      );
+    }
+  };
+
   if (tableBody) {
     tableBody.addEventListener('click', (event) => {
+      const retryBtn = event.target.closest('.js-btn-retry');
+      if (retryBtn) {
+        fetchPaketList(searchInput?.value || '');
+        return;
+      }
+
       const detailBtn = event.target.closest('.js-btn-detail');
       if (detailBtn) {
         const row = detailBtn.closest('tr[data-paket-row]');
         if (!row) return;
 
         if (detailNama) detailNama.textContent = row.dataset.nama || '-';
-        if (detailDurasi) detailDurasi.textContent = row.dataset.durasi ? `${row.dataset.durasi} hari` : '-';
+        if (detailDurasi) {
+          detailDurasi.textContent = row.dataset.durasi
+            ? `${row.dataset.durasi} hari`
+            : '-';
+        }
         if (detailHarga) detailHarga.textContent = row.dataset.harga || '-';
         if (detailStatus) detailStatus.textContent = row.dataset.status || '-';
-        if (detailDeskripsi) detailDeskripsi.textContent = row.dataset.deskripsi || '-';
+        if (detailDeskripsi) {
+          detailDeskripsi.textContent = row.dataset.deskripsi || '-';
+        }
 
         openModal(detailModal);
         return;
@@ -94,74 +299,76 @@ document.addEventListener('DOMContentLoaded', () => {
       const deleteBtn = event.target.closest('.js-btn-delete');
       if (deleteBtn) {
         event.preventDefault();
-        const form = deleteBtn.closest('form');
         const row = deleteBtn.closest('tr[data-paket-row]');
-        if (!form) return;
+        if (!row) return;
 
-        pendingDeleteForm = form;
-        const namaPaket = row?.dataset.nama || 'paket ini';
+        let id = row.dataset.id;
+        if (!id) {
+          const form = deleteBtn.closest('form');
+          const match = (form?.getAttribute('action') || '').match(/(\d+)$/);
+          id = match ? match[1] : '';
+        }
+        if (!id) return;
+
+        pendingDeleteId = id;
+        pendingDeleteName = row.dataset.nama || 'paket ini';
         if (deleteInfoText) {
-          deleteInfoText.textContent = `Hapus paket "${namaPaket}"? Data yang dihapus tidak bisa dikembalikan.`;
+          deleteInfoText.textContent = `Hapus paket "${pendingDeleteName}"? Data yang dihapus tidak bisa dikembalikan.`;
         }
         openModal(deleteModal);
       }
     });
+
+    fetchPaketList('');
   }
 
   if (confirmDeleteBtn) {
-    confirmDeleteBtn.addEventListener('click', () => {
-      if (!pendingDeleteForm) return;
-      const formToSubmit = pendingDeleteForm;
-      closeAllModals();
-      formToSubmit.submit();
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      const originalText = confirmDeleteBtn.textContent;
+
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = 'Menghapus...';
+
+      try {
+        const res = await fetch(`${API_BASE}/${encodeURIComponent(targetId)}`, {
+          method: 'DELETE',
+          headers: { Accept: 'application/json' },
+        });
+        const payload = await res.json().catch(() => ({}));
+
+        if (!res.ok || payload.sukses === false) {
+          throw new Error(payload.pesan || 'Gagal menghapus paket.');
+        }
+
+        closeAllModals();
+        currentRows = currentRows.filter((item) => String(item.id) !== String(targetId));
+        renderTableRows(currentRows);
+        showToast(payload.pesan || 'Paket membership berhasil dihapus.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal menghapus paket.', 'error');
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = originalText;
+      }
     });
   }
 
-  const applyPaketFilter = () => {
-    if (!tableBody) return;
-    const rows = Array.from(tableBody.querySelectorAll('tr[data-paket-row]'));
-    const keyword = (searchInput?.value || '').trim().toLowerCase();
-    const selectedStatus = statusFilter?.value || 'Semua';
-    let visibleCount = 0;
-
-    rows.forEach((row) => {
-      const searchable = [
-        row.dataset.nama || '',
-        row.dataset.deskripsi || '',
-        row.dataset.durasi || '',
-        row.dataset.harga || '',
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      const rowStatus = row.dataset.status || '';
-      const matchKeyword = searchable.includes(keyword);
-      const matchStatus = selectedStatus === 'Semua' || rowStatus === selectedStatus;
-      const shouldShow = matchKeyword && matchStatus;
-
-      row.style.display = shouldShow ? '' : 'none';
-      if (shouldShow) {
-        visibleCount += 1;
-        const numCell = row.querySelector('.js-row-number');
-        if (numCell) numCell.textContent = String(visibleCount);
-      }
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        fetchPaketList(searchInput.value || '');
+      }, 300);
     });
+  }
 
-    if (countShown) countShown.textContent = String(visibleCount);
-    if (countTotal) countTotal.textContent = String(rows.length);
-
-    if (emptyFilterRow) {
-      if (rows.length > 0 && visibleCount === 0) {
-        emptyFilterRow.classList.add('is-visible');
-      } else {
-        emptyFilterRow.classList.remove('is-visible');
-      }
-    }
-  };
-
-  if (searchInput) searchInput.addEventListener('input', applyPaketFilter);
-  if (statusFilter) statusFilter.addEventListener('change', applyPaketFilter);
-  applyPaketFilter();
+  if (statusFilter) {
+    statusFilter.addEventListener('change', () => {
+      renderTableRows(currentRows);
+    });
+  }
 
   // 2. Halaman Form Paket (paket-form.ejs)
   const paketForm = document.getElementById('paketForm');
@@ -183,6 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const charCountEl = document.getElementById('deskripsiCharCount');
+    const submitBtn = paketForm.querySelector('button[type="submit"]');
 
     const previewEls = {
       nama: document.getElementById('previewNamaPaket'),
@@ -248,25 +456,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (previewEls.nama && fields.nama_paket) {
         previewEls.nama.textContent = fields.nama_paket.value.trim() || '-';
       }
-
       if (previewEls.durasi && fields.durasi_hari) {
         const d = fields.durasi_hari.value.trim();
         previewEls.durasi.textContent = d ? `${d} hari` : '-';
       }
-
       if (previewEls.harga && fields.harga) {
         const h = fields.harga.value.trim();
         previewEls.harga.textContent = h !== '' ? formatRupiah(h) : '-';
       }
-
       if (previewEls.status && fields.status) {
         previewEls.status.textContent = fields.status.value || '-';
       }
-
       if (previewEls.deskripsi && fields.deskripsi) {
         previewEls.deskripsi.textContent = fields.deskripsi.value.trim() || '-';
       }
-
       if (charCountEl && fields.deskripsi) {
         charCountEl.textContent = `${fields.deskripsi.value.length} / 300 karakter`;
       }
@@ -282,7 +485,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    paketForm.addEventListener('submit', (event) => {
+    paketForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
       let allValid = true;
       let firstInvalidEl = null;
 
@@ -295,9 +500,68 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (!allValid) {
-        event.preventDefault();
         showToast('Periksa kembali kolom yang masih bertanda merah.', 'error');
         if (firstInvalidEl) firstInvalidEl.focus();
+        return;
+      }
+
+      const rawAction = paketForm.getAttribute('action') || '';
+      const editMatch = rawAction.match(/\/paket\/edit\/(\d+)/);
+      const apiUrl =
+        paketForm.dataset.apiUrl ||
+        (editMatch ? `${API_BASE}/${editMatch[1]}` : API_BASE);
+      const apiMethod =
+        paketForm.dataset.apiMethod || (editMatch ? 'PUT' : 'POST');
+
+      const bodyData = {
+        nama_paket: fields.nama_paket?.value.trim() || '',
+        durasi_hari: Number(fields.durasi_hari?.value.trim() || 0),
+        harga: Number(fields.harga?.value.trim() || 0),
+        status: fields.status?.value || 'Aktif',
+        deskripsi: fields.deskripsi?.value.trim() || '',
+      };
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
+      }
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: apiMethod,
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(bodyData),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || payload.sukses === false) {
+          throw new Error(payload.pesan || 'Gagal menyimpan data paket.');
+        }
+
+        showToast(
+          payload.pesan || 'Data paket berhasil disimpan.',
+          'success'
+        );
+
+        if (apiMethod === 'POST') {
+          paketForm.reset();
+          Object.keys(fields).forEach((key) => {
+            fields[key]?.classList.remove('is-valid', 'is-invalid');
+            if (errorEls[key]) errorEls[key].textContent = '';
+          });
+          updateLivePreview();
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal terhubung ke server.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
       }
     });
 
