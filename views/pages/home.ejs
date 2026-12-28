@@ -2,6 +2,7 @@
 
 <!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/weather.css">
 
 <main class="container container-home">
   <!-- Hero Banner Utama -->
@@ -15,7 +16,7 @@
           Kelola sistem keanggotaan member, variasi paket kebugaran, rekaman transaksi pembayaran, hingga reservasi booking latihan dalam satu platform terpadu.
         </p>
         <div class="hero-action-group">
-         <a href="/booking/tambah" class="btn-hero-primary">
+          <a href="/booking/tambah" class="btn-hero-primary">
             <i class="fa-solid fa-plus"></i> Booking Latihan Baru
           </a>
           <a href="/member" class="btn-hero-secondary">
@@ -69,6 +70,9 @@
     </div>
   </div>
 
+  <!-- Integrasi Public REST API Eksternal (Open-Meteo) -->
+  <section id="gymWeatherWidget" class="glass-card weather-card" aria-live="polite"></section>
+
   <!-- Navigasi Akses Cepat Modul Fitur -->
   <h5 class="fw-bold mb-3 text-white d-flex align-items-center gap-2">
     <i class="fa-solid fa-cubes text-info"></i> Akses Cepat Modul Fitur
@@ -109,4 +113,5 @@
   </div>
 </main>
 
+<script src="/js/weather.js" defer></script>
 <%- include('../partials/footer') %>
