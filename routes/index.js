@@ -5,7 +5,6 @@ const HomeController = require('../controllers/home.controller');
 router.get('/', HomeController.index);
 
 router.use('/member', require('./member.routes'));
-router.use('/api/member', require('./api/member.routes'));
 router.use('/paket', require('./paket.routes'));
 router.use('/transaksi', require('./transaksi.routes'));
 router.use('/api/transaksi', require('./api/transaksi.routes'));
