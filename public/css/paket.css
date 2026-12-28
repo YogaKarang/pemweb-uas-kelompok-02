@@ -372,3 +372,60 @@
     grid-column: span 1 !important;
   }
 }
+
+/* ===== Milestone 2: Loading, Empty, Error & Disabled States ===== */
+.paket-state-loading,
+.paket-state-empty,
+.paket-state-error {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #5b635e;
+  font-size: 0.94rem;
+}
+
+.paket-state-error {
+  color: #9e2f2f;
+}
+
+.paket-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 0.5rem;
+  vertical-align: -3px;
+  border: 2px solid #d5ddd8;
+  border-top-color: #3f6a58;
+  border-radius: 50%;
+  animation: paketSpin 0.7s linear infinite;
+}
+
+@keyframes paketSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.paket-retry-btn {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #d8d5cc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2f4f42;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.paket-retry-btn:hover {
+  background: #f4f3ef;
+  border-color: #3f6a58;
+}
+
+button:disabled,
+.btn-hero-primary:disabled,
+.paket-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
