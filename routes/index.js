@@ -9,5 +9,6 @@ router.use('/paket', require('./paket.routes'));
 router.use('/transaksi', require('./transaksi.routes'));
 router.use('/api/transaksi', require('./api/transaksi.routes'));
 router.use('/booking', require('./booking.routes'));
+router.use('/api/booking', require('./api/booking.routes'));
 
 module.exports = router;
