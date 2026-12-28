@@ -31,7 +31,16 @@
       </div>
     <% } %>
 
-    <form id="bookingForm" action="<%= action %>" method="POST" novalidate>
+    <div id="bookingFormFeedback" class="booking-form-feedback" role="alert"></div>
+
+    <form
+      id="bookingForm"
+      action="<%= action %>"
+      method="POST"
+      data-api-url="<%= booking && booking.id ? '/api/booking/' + booking.id : '/api/booking' %>"
+      data-api-method="<%= booking && booking.id ? 'PUT' : 'POST' %>"
+      novalidate
+    >
       <div class="form-grid">
         <!-- Pilih Member -->
         <div class="form-group">
