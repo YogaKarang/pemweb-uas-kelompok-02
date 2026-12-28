@@ -11,7 +11,23 @@ const SELECT_BOOKING = `
 `;
 
 const BookingModel = {
-  async findAll() {
+  async findAll(q = '') {
+    const keyword = String(q || '').trim();
+    if (keyword) {
+      const likePattern = `%${keyword}%`;
+      const [rows] = await pool.execute(
+        `${SELECT_BOOKING}
+         WHERE m.nama LIKE ?
+            OR b.jenis_latihan LIKE ?
+            OR b.status LIKE ?
+            OR COALESCE(b.catatan, '') LIKE ?
+            OR DATE_FORMAT(b.tanggal_booking, '%Y-%m-%d') LIKE ?
+         ORDER BY b.tanggal_booking DESC, b.jam_mulai ASC`,
+        [likePattern, likePattern, likePattern, likePattern, likePattern]
+      );
+      return rows;
+    }
+
     const [rows] = await pool.query(
       `${SELECT_BOOKING} ORDER BY b.tanggal_booking DESC, b.jam_mulai ASC`
     );

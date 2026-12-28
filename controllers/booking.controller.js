@@ -1,7 +1,6 @@
 const BookingModel = require('../models/booking.model');
 const MemberModel = require('../models/member.model');
 
-// READ: Menampilkan daftar booking
 exports.index = async (req, res, next) => {
   try {
     const fnBookingAll = BookingModel.getAll || BookingModel.tampilSemua || BookingModel.tampilkanSemua || BookingModel.findAll;
@@ -21,7 +20,6 @@ exports.index = async (req, res, next) => {
   }
 };
 
-// CREATE: Form tambah booking
 exports.formTambah = async (req, res, next) => {
   try {
     const fnMemberAll = MemberModel.getAll || MemberModel.tampilSemua || MemberModel.tampilkanSemua;
@@ -48,7 +46,6 @@ exports.formTambah = async (req, res, next) => {
   }
 };
 
-// CREATE: Simpan booking baru
 exports.simpan = async (req, res, next) => {
   try {
     const fnCreate = BookingModel.create || BookingModel.tambah || BookingModel.store || BookingModel.simpan;
@@ -59,7 +56,6 @@ exports.simpan = async (req, res, next) => {
   }
 };
 
-// UPDATE: Form edit booking
 exports.formEdit = async (req, res, next) => {
   try {
     const fnGetById = BookingModel.getById || BookingModel.getOne || BookingModel.findById;
@@ -81,7 +77,6 @@ exports.formEdit = async (req, res, next) => {
   }
 };
 
-// UPDATE: Simpan perbaruan booking
 exports.perbarui = async (req, res, next) => {
   try {
     const fnUpdate = BookingModel.update || BookingModel.edit || BookingModel.perbarui;
@@ -92,7 +87,6 @@ exports.perbarui = async (req, res, next) => {
   }
 };
 
-// DELETE: Hapus booking
 exports.hapus = async (req, res, next) => {
   try {
     const fnDelete = BookingModel.delete || BookingModel.remove || BookingModel.hapus || BookingModel.destroy;

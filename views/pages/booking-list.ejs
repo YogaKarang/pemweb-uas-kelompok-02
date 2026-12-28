@@ -1,11 +1,9 @@
 <%- include('../partials/header') %>
 
-<!-- Font Awesome CDN untuk Ikon -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/booking.css">
 
 <main class="container container-home">
-  <!-- Toolbar Header Halaman -->
   <div class="page-toolbar">
     <div>
       <h2 class="fw-bold text-white mb-1"><%= pageTitle %></h2>
@@ -17,10 +15,7 @@
       </a>
     </div>
   </div>
-
-  <!-- Table Container -->
   <div class="glass-card">
-    <!-- Live Search, Filter Status & Penghitung -->
     <div class="booking-toolbar">
       <div class="booking-filters">
         <div class="booking-search-wrap">
@@ -134,7 +129,6 @@
   </div>
 </main>
 
-<!-- Custom Modal Konfirmasi Hapus -->
 <div id="bookingDeleteModal" class="booking-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="deleteModalTitle">
   <div class="booking-modal">
     <div class="booking-modal-header">
@@ -151,7 +145,6 @@
   </div>
 </div>
 
-<!-- Custom Modal Detail Booking -->
 <div id="bookingDetailModal" class="booking-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="detailModalTitle">
   <div class="booking-modal">
     <div class="booking-modal-header">
